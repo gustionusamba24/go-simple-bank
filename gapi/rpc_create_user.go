@@ -42,6 +42,7 @@ func (server *Server) CreateUser(ctx context.Context, req *pb.CreateUserRequest)
 		return nil, status.Errorf(codes.Internal, "failed to create user: %v", err)
 	}
 
+	// send email verfication to user
 	rsp := &pb.CreateUserResponse{
 		User: convertUser(user),
 	}
