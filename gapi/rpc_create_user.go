@@ -7,6 +7,8 @@ import (
 	"github.com/gustionusamba24/simple-bank/pb"
 	"github.com/gustionusamba24/simple-bank/util"
 	"github.com/gustionusamba24/simple-bank/val"
+	"github.com/gustionusamba24/simple-bank/worker"
+	"github.com/hibiken/asynq"
 	"github.com/lib/pq"
 	"google.golang.org/genproto/googleapis/rpc/errdetails"
 	"google.golang.org/grpc/codes"
@@ -42,7 +44,23 @@ func (server *Server) CreateUser(ctx context.Context, req *pb.CreateUserRequest)
 		return nil, status.Errorf(codes.Internal, "failed to create user: %v", err)
 	}
 
+	// TODO: use db transaction to create user and send task to Redis in 1 single DB transaction
+	taskPayload := &worker.PayloadSendVerifyEmail{
+		Username: user.Username,
+	}
+
+	opts := []asynq.Option{
+		asynq.MaxRetry(10),
+		asynq.ProcessIn(10),
+		asynq.Queue(worker.QueueCritical),
+	}
+	
 	// send email verfication to user
+	err = server.taskDistributor.DistributeTaskSendVerifyEmail(ctx, taskPayload, opts...)
+	if err != nil {
+		return nil, status.Errorf(codes.Internal, "failed to distribute task to send verify email: %v", err)
+	}
+
 	rsp := &pb.CreateUserResponse{
 		User: convertUser(user),
 	}
