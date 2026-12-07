@@ -44,6 +44,7 @@ server:
 
 mock:
 	mockgen -package=mockdb -destination=db/mock/store.go -imports db=github.com/gustionusamba24/simple-bank/db/sqlc github.com/gustionusamba24/simple-bank/db/sqlc Store
+	mockgen -package=mockwk -destination=worker/mock/distributor.go -imports worker=github.com/gustionusamba24/simple-bank/worker github.com/gustionusamba24/simple-bank/worker TaskDistributor
 
 proto:
 	rm -f pb/*.go
