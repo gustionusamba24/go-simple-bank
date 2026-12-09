@@ -35,7 +35,7 @@ func TestCreateTokenPayloadError(t *testing.T) {
 	for name, maker := range makers {
 		t.Run(name, func(t *testing.T) {
 			withFailingUUID(t, func() {
-				token, payload, err := maker.CreateToken(util.RandomOwner(), time.Minute)
+				token, payload, err := maker.CreateToken(util.RandomOwner(), util.DepositorRole, time.Minute)
 				require.Error(t, err)
 				require.Empty(t, token)
 				require.Nil(t, payload)
