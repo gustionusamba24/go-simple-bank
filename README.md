@@ -104,7 +104,7 @@ simple-bank/
 - gRPC API
 - PostgresSQL database with migrations
 - SQLC for generating Go code from raw SQL
-- Mock generation using 
+- Mock generation using gomock
 - Structured logging with zerolog
 - Token-based authentication using both JWT and PASETO
 - Docker support
